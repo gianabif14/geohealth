@@ -67,6 +67,13 @@ Copy-Item .env.example .env
 docker compose up -d
 ```
 
+Untuk memindahkan seluruh isi database SQLite lokal (`data/geohealth_local.sqlite`) langsung ke PostgreSQL/PostGIS setelah container aktif:
+
+```powershell
+cd backend
+python -m etl.sqlite_to_postgis --replace
+```
+
 > Catatan Windows: Jika Docker Desktop menampilkan pesan *WSL is not installed*, jalankan `wsl --install` dari PowerShell Administrator lalu mulai ulang (restart) Windows sekali agar kernel WSL2 aktif, kemudian jalankan `docker compose up -d`.
 
 ### 3. Menjalankan Pipeline ETL Nasional
