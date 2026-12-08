@@ -14,5 +14,5 @@ RSUD Kayuagung,rumah_sakit,-3.3912,104.8305,"Jl. Lintas Timur Sumatera, Kayuagun
 ```
 
 - `jenis`: `rumah_sakit`, `puskesmas`, `klinik`, atau `lainnya`
-- `lat`, `lon`: Koordinat desimal WGS84 (EPSG:4326) di wilayah Provinsi Sumatera Selatan
-- Semua baris yang diimpor dari CSV dengan nilai layanan eksplisit diberi label `sumber = 'manual'`.
+- `lat`, `lon`: Koordinat desimal WGS84 (EPSG:4326) di wilayah Indonesia (`-11.10` s.d. `6.10`, `94.90` s.d. `141.10`)
+- Semua baris yang diimpor dari CSV diberi label `faskes.sumber = 'csv'` dan status layanannya `sumber = 'manual'`.

@@ -5,18 +5,18 @@
 Sesuai materi Pertemuan 1 dan Pertemuan 2 mata kuliah Global Positioning System:
 - Seluruh geometri disimpan dan dipertukarkan dalam **WGS84 Geographic (`EPSG:4326`)**.
 - Perhitungan jarak dan radius **tidak pernah** dilakukan pada derajat mentah maupun proyeksi Web Mercator (`EPSG:3857`) karena distorsi faktor skala $\sec\varphi$.
-- Karena wilayah Provinsi Sumatera Selatan membentang melewati batas zona UTM 48S dan 49S ($102^\circ\text{ BT}$ hingga $106^\circ\text{ BT}$), perhitungan jarak kNN dan *range query* dihitung langsung pada permukaan bola/ellipsoid:
+- Karena wilayah Indonesia membentang melintasi beberapa zona UTM ($94,90^\circ\text{ BT}$ hingga $141,10^\circ\text{ BT}$), perhitungan jarak kNN dan *range query* dihitung langsung pada permukaan bola/ellipsoid:
   - Pada mode **PostgreSQL/PostGIS**, kueri memakai tipe `geography` (`ST_DWithin(geom::geography, ...)` dan operator indeks GiST `<->`) serta `ST_Azimuth`.
   - Pada mode **SQLite Spatial / Python**, kandidat disaring dengan indeks spasial R-tree (`shapely.STRtree`), lalu dihitung jarak *great-circle* **Haversine** ($R = 6.371.008,8\text{ m}$) dan azimuth geodesik ellipsoid WGS84 (`pyproj.Geod(ellps="WGS84").inv`).
 
 ## 2. Transparansi Data Simulasi dan Label Sumber
 
 Setiap entitas fasilitas kesehatan, status layanan, dan titik panas memiliki atribut `sumber` dan waktu pembaruan:
-- `faskes.sumber`: `'osm'` (OpenStreetMap & daftar terverifikasi Sumatera Selatan) atau `'csv'` (impor dataset kustom dari `data/custom/`).
-- `faskes_status.sumber`: `'simulasi'` (dibangkitkan dengan generator deterministik `SEED = 20261118` pada `backend/etl/simulate_status.py`) atau `'manual'` (dari impor CSV kustom).
-- `hotspot.sumber`: `'firms'` (API VIIRS NASA FIRMS) atau `'sampel'` (`data/sample/hotspot_sampel.csv`).
+- `faskes.sumber`: `'osm'` (dataset OpenStreetMap / HOTOSM Indonesia `data/hotosm/hotosm_idn_health_facilities_osm_geojson.zip`) atau `'csv'` (impor dataset kustom dari `data/custom/`).
+- `faskes_status.sumber`: `'simulasi'` (dibangkitkan dengan generator deterministik `SEED = 20261118` pada `backend/etl/simulate_status.py` atau `import_hotosm.py`) atau `'manual'` (dari impor CSV kustom).
+- `hotspot.sumber`: `'firms'` (API VIIRS NOAA-20 & MODIS NASA FIRMS).
 
-Pada antarmuka pengguna (kartu daftar dan popup peta), setiap informasi kapasitas tempat tidur, stok oksigen, dan IGD 24 jam selalu menampilkan label sumber dan stempel waktu pembaruannya.
+Pada popup peta dan metadata sistem, informasi sumber data dan waktu pembaruan tetap ditampilkan secara eksplisit.
 
 ## 3. Formula Analisis Wilayah Akses Terbatas (Grid Heksagonal H3)
 
@@ -34,8 +34,8 @@ Untuk mendukung penentuan prioritas posko kesehatan darurat pada masa karhutla:
 
 ## 4. Alasan Keputusan Visual (Aturan R-31 Antislop)
 
-1. **Mengapa palet kertas hangat (`#F6F3EC`), hijau-biru tua (`#0F5C59`), dan satu aksen oranye-bara (`#B83A14`)?** Warna membawa makna fungsional: hijau-biru menandakan fasilitas pertolongan medis, sedangkan aksen oranye-bara khusus menandai bahaya titik panas dan tombol darurat IGD, di atas latar terang yang mudah dibaca di bawah sinar matahari berasap.
-2. **Mengapa tata letak peta penuh layar dengan panel samping di kiri (desktop) dan *bottom sheet* (mobile)?** Keputusan utama pengguna adalah spasial (melihat posisi fasilitas relatif terhadap sebaran titik panas), sehingga peta menjadi titik fokus tunggal dan kontrol berada dalam jangkauan ibu jari di ponsel.
+1. **Mengapa palet permukaan putih (`#FFFFFF`), hijau hutan (`#14533C`), dan satu aksen oranye-bara (`#B83A14`)?** Warna membawa makna fungsional: hijau hutan menandakan fasilitas pertolongan medis dan kontrol utama, sedangkan aksen oranye-bara khusus menandai bahaya titik panas dan tombol darurat IGD, di atas kartu putih berbatas tegas yang mudah dibaca.
+2. **Mengapa tata letak peta penuh layar dengan panel mengambang di kanan (desktop) dan *bottom sheet* (mobile)?** Keputusan utama pengguna adalah spasial (melihat posisi fasilitas relatif terhadap sebaran titik panas), sehingga peta menjadi kanvas penuh dan kontrol tetap ringkas serta mudah dijangkau di ponsel.
 3. **Mengapa font *Atkinson Hyperlegible* dengan fallback *system sans-serif*?** Huruf ini dirancang untuk keterbacaan tinggi pada kondisi penglihatan terbatas atau layar terkena kabut asap.
 4. **Mengapa jarak antar-elemen rapat dan terstruktur (8-12 px di dalam kartu, 12-16 px antar-kelompok)?** Memungkinkan pengguna memindai 3-4 fasilitas kesehatan sekaligus tanpa menggulir panjang saat kondisi darurat.
 5. **Mengapa kartu daftar fasilitas memiliki variasi hierarki (urutan #1 diberi bingkai tebal dan label kandidat rujukan utama)?** Dalam kondisi darurat pernapasan, fasilitas terdekat pertama yang memenuhi syarat adalah rekomendasi tindakan utama sehingga harus langsung menonjol dibanding urutan berikutnya.

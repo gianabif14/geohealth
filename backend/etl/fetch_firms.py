@@ -1,13 +1,9 @@
 import csv
-from datetime import datetime, timedelta, timezone
 from io import StringIO
-from pathlib import Path
 import httpx
 from app.config import settings
 from app.db import get_backend_mode, get_pg_conn, get_sqlite_conn
 from etl.fetch_osm import _load_kabupaten_polygons, match_kabupaten_id
-
-SAMPLE_CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "sample" / "hotspot_sampel.csv"
 
 # Bounding box seluruh Indonesia sesuai spesifikasi Tugas Orang 1
 FIRMS_AREAS = [
@@ -59,39 +55,15 @@ def _fetch_firms_live() -> tuple[list[dict], bool]:
     return rows, any_ok
 
 
-def _load_sample_hotspots() -> list[dict]:
-    rows = []
-    now = datetime.now(timezone.utc)
-    with open(SAMPLE_CSV_PATH, mode="r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for idx, r in enumerate(reader):
-            # Geser timestamp sampel agar selalu berada dalam jendela 6 hari terakhir dari saat dijalankan
-            hours_ago = (idx * 3) % (6 * 24)
-            dt_iso = (now - timedelta(hours=hours_ago)).replace(microsecond=0).isoformat()
-            rows.append(
-                {
-                    "waktu_akuisisi": dt_iso,
-                    "lat": float(r["lat"]),
-                    "lon": float(r["lon"]),
-                    "confidence": r["confidence"].strip(),
-                    "frp": float(r["frp"]),
-                    "satelit": r["satelit"].strip(),
-                    "sumber": "sampel",
-                }
-            )
-    return rows
-
-
 def load_hotspots() -> tuple[int, str]:
     live_rows, firms_ok = _fetch_firms_live()
-    if live_rows:
-        rows = live_rows
-        source_used = "firms"
-    else:
+    if not live_rows:
         if firms_ok:
-            print("Info: NASA FIRMS mengembalikan 0 titik panas aktif dalam 5 hari terakhir di Indonesia; memakai data sampel.")
-        rows = _load_sample_hotspots()
-        source_used = "sampel"
+            print("Info: NASA FIRMS mengembalikan 0 titik panas aktif dalam 5 hari terakhir di Indonesia.")
+        return 0, "firms"
+
+    rows = live_rows
+    source_used = "firms"
 
     kabs = _load_kabupaten_polygons()
     mode = get_backend_mode()

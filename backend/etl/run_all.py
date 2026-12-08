@@ -1,7 +1,7 @@
 from app.db import close_pools, get_backend_mode, query_faskes_list, query_meta_summary
 from etl.fetch_firms import load_hotspots
-from etl.fetch_osm import load_osm_faskes
 from etl.import_csv import import_custom_csvs
+from etl.import_hotosm import DEFAULT_ZIP_PATH, import_hotosm_zip
 from etl.load_admin import load_admin_boundaries
 from etl.simulate_status import generate_simulated_statuses
 
@@ -10,7 +10,7 @@ def run_all_etl() -> dict:
     try:
         mode = get_backend_mode()
         n_kab = load_admin_boundaries()
-        n_faskes, n_live_osm = load_osm_faskes()
+        hotosm_stats = import_hotosm_zip(replace_existing=True) if DEFAULT_ZIP_PATH.exists() else {"total": 0}
         n_csv = import_custom_csvs()
         n_sim = generate_simulated_statuses()
         n_hs, hs_src = load_hotspots()
@@ -18,7 +18,7 @@ def run_all_etl() -> dict:
 
         print(f"[ETL] Engine aktif          : {mode}")
         print(f"[ETL] Kabupaten/Kota dimuat : {n_kab}")
-        print(f"[ETL] Faskes OSM + acuan    : {n_faskes} (Overpass live: {n_live_osm}, CSV nasional: {n_csv})")
+        print(f"[ETL] Faskes HOTOSM         : {hotosm_stats.get('total', 0)} (CSV kustom: {n_csv})")
         print(f"[ETL] Status disimulasikan  : {n_sim}")
         print(f"[ETL] Hotspot dimuat        : {n_hs} (sumber: {hs_src})")
 
